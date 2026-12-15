@@ -1,4 +1,4 @@
-package net.kdt.pojavlaunch; // TODO: doi cho khop package trong repo cua ban
+package net.kdt.pojavlaunch;
 
 import android.os.Handler;
 import android.os.Looper;
