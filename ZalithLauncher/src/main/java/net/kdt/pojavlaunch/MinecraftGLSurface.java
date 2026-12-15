@@ -51,7 +51,13 @@ import fr.spse.gamepad_remapper.RemapperView;
  */
 public class MinecraftGLSurface extends View implements GrabListener {
     /* Gamepad object for gamepad inputs, instantiated on need */
-    private Gamepad mGamepad = null;
+    private Gamepad mGamepad = null;    /* Lặp phím kiểu Windows */
+    private final KeyRepeatHelper mKeyRepeat = new KeyRepeatHelper((keyCode, e) -> {
+        int i = EfficientAndroidLWJGLKeycode.getIndexByKey(keyCode);
+        if (EfficientAndroidLWJGLKeycode.containsIndex(i)) {
+            EfficientAndroidLWJGLKeycode.execKey(e, i);
+        }
+    });
     /* The RemapperView.Builder object allows you to set which buttons to remap */
     private final RemapperManager mInputManager = new RemapperManager(getContext(), new RemapperView.Builder(null)
             .remapA(true)
@@ -314,11 +320,17 @@ public class MinecraftGLSurface extends View implements GrabListener {
         int index = EfficientAndroidLWJGLKeycode.getIndexByKey(eventKeycode);
         if(EfficientAndroidLWJGLKeycode.containsIndex(index)) {
             EfficientAndroidLWJGLKeycode.execKey(event, index);
+        mKeyRepeat.handle(event);
             return true;
         }
 
         // Some events will be generated an infinite number of times when no consumed
         return (event.getFlags() & KeyEvent.FLAG_FALLBACK) == KeyEvent.FLAG_FALLBACK;
+    }
+        @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+        if (!hasWindowFocus) mKeyRepeat.stopAll();
     }
 
     /** Convert the mouse button, then send it
